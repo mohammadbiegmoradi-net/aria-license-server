@@ -1,0 +1,22 @@
+name: Update time
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write current UTC time
+        run: |
+          echo "{\"utc\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"signature\":\"\"}" > time.json
+      - name: Commit
+        run: |
+          git config user.name "aria-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add time.json
+          git commit -m "chore: update time" || exit 0
+          git push
